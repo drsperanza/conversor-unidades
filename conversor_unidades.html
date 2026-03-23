@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONVERSOR DE UNIDADES</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --panel: #111116;
+    --border: #1e1e2a;
+    --amber: #f0a500;
+    --amber-dim: #7a5300;
+    --amber-glow: rgba(240,165,0,0.12);
+    --green: #00e5a0;
+    --green-dim: #004d35;
+    --text: #d0cfe8;
+    --muted: #4a4860;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow Condensed', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(17,17,22,0.95);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .logo-mark {
+    width: 38px; height: 38px;
+    border: 2px solid var(--amber);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: -1px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .logo-mark::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--amber-dim);
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  header span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-left: auto;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 24px 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 10px 26px 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    color: var(--muted);
+    background: transparent;
+    transition: all 0.2s;
+    position: relative;
+    bottom: -1px;
+  }
+  .tab:hover { color: var(--text); border-color: var(--border); background: var(--panel); }
+  .tab.active {
+    color: var(--amber);
+    border-color: var(--border);
+    border-bottom-color: var(--panel);
+    background: var(--panel);
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 2px;
+    background: var(--amber);
+  }
+
+  .tab-icon { margin-right: 8px; }
+
+  /* MAIN */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CONVERTER CARD */
+  .converter {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .converter::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), transparent 60%);
+  }
+
+  .converter-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .converter-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .converter-subtitle {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .converter-body {
+    padding: 24px;
+  }
+
+  /* FIELD */
+  .field-group {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .field-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .field-wrap {
+    position: relative;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 20px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 1px var(--amber), inset 0 0 20px var(--amber-glow);
+  }
+
+  select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 12px 36px 12px 14px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 170px;
+    transition: border-color 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f0a500' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  select:focus { border-color: var(--amber); }
+
+  /* ARROW */
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    gap: 16px;
+  }
+
+  .arrow-btn {
+    background: var(--amber-glow);
+    border: 1px solid var(--amber-dim);
+    color: var(--amber);
+    font-size: 18px;
+    width: 38px; height: 38px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--mono);
+  }
+  .arrow-btn:hover {
+    background: var(--amber);
+    color: var(--bg);
+  }
+
+  .arrow-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber-dim), transparent);
+  }
+
+  /* RESULT DISPLAY */
+  .result-display {
+    background: var(--bg);
+    border: 1px solid var(--green-dim);
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 26px;
+    color: var(--green);
+    text-align: right;
+    letter-spacing: 1px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+  .result-display.flash {
+    box-shadow: 0 0 0 1px var(--green), inset 0 0 30px rgba(0,229,160,0.1);
+  }
+  .result-display .unit-label {
+    font-size: 12px;
+    color: rgba(0,229,160,0.5);
+    margin-left: 8px;
+    align-self: flex-end;
+    padding-bottom: 3px;
+  }
+
+  /* MULTI RESULT TABLE */
+  .multi-table {
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: 20px;
+  }
+
+  .multi-table-header {
+    background: rgba(240,165,0,0.07);
+    padding: 8px 16px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    text-transform: uppercase;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .multi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .multi-row:last-child { border-bottom: none; }
+  .multi-row:hover { background: rgba(255,255,255,0.02); }
+
+  .multi-cell {
+    padding: 11px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .multi-cell:first-child {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+  }
+  .multi-cell:last-child { color: var(--green); }
+
+  /* SECTION DESCRIPTION */
+  .section-desc {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    padding: 12px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .section-desc span { color: var(--amber); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .tabs { padding: 16px 16px 0; overflow-x: auto; }
+    main { padding: 20px 16px; }
+    .tab { padding: 8px 14px; font-size: 11px; }
+    header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">UC</div>
+  <h1>Conversor</h1>
+  <span>v2.0 · SISTEMA DUAL SI / IMPERIAL</span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('peso')" id="tab-peso">
+    <span class="tab-icon">⚖</span>PESO
+  </button>
+  <button class="tab" onclick="showTab('volumen')" id="tab-volumen">
+    <span class="tab-icon">🧪</span>VOLUMEN
+  </button>
+  <button class="tab" onclick="showTab('area')" id="tab-area">
+    <span class="tab-icon">▦</span>ÁREA
+  </button>
+  <button class="tab" onclick="showTab('cubico')" id="tab-cubico">
+    <span class="tab-icon">◻</span>VOLUMEN CÚBICO
+  </button>
+  <button class="tab" onclick="showTab('densidad')" id="tab-densidad">
+    <span class="tab-icon">⇅</span>PESO ↔ VOLUMEN
+  </button>
+</div>
+
+<main>
+
+<!-- ========== PESO ========== -->
+<div class="section active" id="section-peso">
+  <div class="section-desc">
+    Conversión de unidades de <span>MASA / PESO</span> — Sistema Internacional y Sistema Imperial
+  </div>
+
+  <div class="converter">
+    <div class="converter-header">
+      <div class="converter-title">Conversión de Peso</div>
+      <div class="converter-subtitle">SI ↔ IMPERIAL</div>
+    </div>
+    <div class="converter-body">
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;align-items:end;">
+        <div>
+          <div class="field-label">Valor de entrada</div>
+          <div class="field-wrap">
+            <input type="number" id="peso-input" value="1" oninput="convertPeso()" step="any" placeholder="0">
+          </div>
+        </div>
+        <div style="padding-bottom:1px">
+          <button class="arrow-btn" onclick="swapPeso()" title="Intercambiar">⇄</button>
+        </div>
+        <div>
+          <div class="field-label">Resultado</div>
+          <div class="result-display" id="peso-result">
+            <span id="peso-result-val">—</span>
+            <span class="unit-label" id="peso-result-unit"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;margin-top:12px;">
+        <div>
+          <div class="field-label">Unidad origen</div>
+          <select id="peso-from" onchange="convertPeso()">
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="kg">Kilogramo (kg)</option>
+              <option value="g">Gramo (g)</option>
+              <option value="mg">Miligramo (mg)</option>
+              <option value="t">Tonelada métrica (t)</option>
+              <option value="q">Quintal métrico (q)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA IMPERIAL / US">
+              <option value="lb">Libra (lb)</option>
+              <option value="oz">Onza (oz)</option>
+              <option value="st">Stone (st)</option>
+              <option value="ton_us">Tonelada corta US</option>
+              <option value="ton_uk">Tonelada larga UK</option>
+            </optgroup>
+          </select>
+        </div>
+        <div></div>
+        <div>
+          <div class="field-label">Unidad destino</div>
+          <select id="peso-to" onchange="convertPeso()">
+            <optgroup label="── SISTEMA IMPERIAL / US">
+              <option value="lb">Libra (lb)</option>
+              <option value="oz">Onza (oz)</option>
+              <option value="st">Stone (st)</option>
+              <option value="ton_us">Tonelada corta US</option>
+              <option value="ton_uk">Tonelada larga UK</option>
+            </optgroup>
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="kg">Kilogramo (kg)</option>
+              <option value="g">Gramo (g)</option>
+              <option value="mg">Miligramo (mg)</option>
+              <option value="t">Tonelada métrica (t)</option>
+              <option value="q">Quintal métrico (q)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="multi-table">
+    <div class="multi-table-header">Tabla de equivalencias — todas las unidades</div>
+    <div id="peso-table"></div>
+  </div>
+</div>
+
+<!-- ========== VOLUMEN ========== -->
+<div class="section" id="section-volumen">
+  <div class="section-desc">
+    Conversión de unidades de <span>VOLUMEN LÍQUIDO</span> — Sistema Internacional y Sistema Imperial
+  </div>
+
+  <div class="converter">
+    <div class="converter-header">
+      <div class="converter-title">Conversión de Volumen</div>
+      <div class="converter-subtitle">SI ↔ IMPERIAL</div>
+    </div>
+    <div class="converter-body">
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;align-items:end;">
+        <div>
+          <div class="field-label">Valor de entrada</div>
+          <div class="field-wrap">
+            <input type="number" id="vol-input" value="1" oninput="convertVol()" step="any" placeholder="0">
+          </div>
+        </div>
+        <div style="padding-bottom:1px">
+          <button class="arrow-btn" onclick="swapVol()" title="Intercambiar">⇄</button>
+        </div>
+        <div>
+          <div class="field-label">Resultado</div>
+          <div class="result-display" id="vol-result">
+            <span id="vol-result-val">—</span>
+            <span class="unit-label" id="vol-result-unit"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;margin-top:12px;">
+        <div>
+          <div class="field-label">Unidad origen</div>
+          <select id="vol-from" onchange="convertVol()">
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="L">Litro (L)</option>
+              <option value="mL">Mililitro (mL)</option>
+              <option value="cL">Centilitro (cL)</option>
+              <option value="dL">Decilitro (dL)</option>
+              <option value="kL">Kilolitro (kL)</option>
+              <option value="m3_liq">Metro cúbico (m³)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA IMPERIAL US">
+              <option value="fl_oz_us">Fl. oz US</option>
+              <option value="cup_us">Taza US (cup)</option>
+              <option value="pt_us">Pinta US (pt)</option>
+              <option value="qt_us">Cuarto US (qt)</option>
+              <option value="gal_us">Galón US (gal)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA IMPERIAL UK">
+              <option value="fl_oz_uk">Fl. oz UK</option>
+              <option value="pt_uk">Pinta UK (pt)</option>
+              <option value="qt_uk">Cuarto UK (qt)</option>
+              <option value="gal_uk">Galón UK (gal)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div></div>
+        <div>
+          <div class="field-label">Unidad destino</div>
+          <select id="vol-to" onchange="convertVol()">
+            <optgroup label="── SISTEMA IMPERIAL US">
+              <option value="fl_oz_us">Fl. oz US</option>
+              <option value="cup_us">Taza US (cup)</option>
+              <option value="pt_us">Pinta US (pt)</option>
+              <option value="qt_us">Cuarto US (qt)</option>
+              <option value="gal_us">Galón US (gal)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="L">Litro (L)</option>
+              <option value="mL">Mililitro (mL)</option>
+              <option value="cL">Centilitro (cL)</option>
+              <option value="dL">Decilitro (dL)</option>
+              <option value="kL">Kilolitro (kL)</option>
+              <option value="m3_liq">Metro cúbico (m³)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA IMPERIAL UK">
+              <option value="fl_oz_uk">Fl. oz UK</option>
+              <option value="pt_uk">Pinta UK (pt)</option>
+              <option value="qt_uk">Cuarto UK (qt)</option>
+              <option value="gal_uk">Galón UK (gal)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="multi-table">
+    <div class="multi-table-header">Tabla de equivalencias — todas las unidades</div>
+    <div id="vol-table"></div>
+  </div>
+</div>
+
+<!-- ========== ÁREA ========== -->
+<div class="section" id="section-area">
+  <div class="section-desc">
+    Conversión de unidades de <span>SUPERFICIE / ÁREA</span> — Metros cuadrados y medidas inglesas
+  </div>
+
+  <div class="converter">
+    <div class="converter-header">
+      <div class="converter-title">Conversión de Área</div>
+      <div class="converter-subtitle">m² ↔ ft² ↔ yd² ↔ ACRES</div>
+    </div>
+    <div class="converter-body">
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;align-items:end;">
+        <div>
+          <div class="field-label">Valor de entrada</div>
+          <div class="field-wrap">
+            <input type="number" id="area-input" value="1" oninput="convertArea()" step="any" placeholder="0">
+          </div>
+        </div>
+        <div style="padding-bottom:1px">
+          <button class="arrow-btn" onclick="swapArea()" title="Intercambiar">⇄</button>
+        </div>
+        <div>
+          <div class="field-label">Resultado</div>
+          <div class="result-display" id="area-result">
+            <span id="area-result-val">—</span>
+            <span class="unit-label" id="area-result-unit"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;margin-top:12px;">
+        <div>
+          <div class="field-label">Unidad origen</div>
+          <select id="area-from" onchange="convertArea()">
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="m2">Metro cuadrado (m²)</option>
+              <option value="cm2">Centímetro cuadrado (cm²)</option>
+              <option value="mm2">Milímetro cuadrado (mm²)</option>
+              <option value="km2">Kilómetro cuadrado (km²)</option>
+              <option value="ha">Hectárea (ha)</option>
+              <option value="a">Área (a)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA IMPERIAL / US">
+              <option value="ft2">Pie cuadrado (ft²)</option>
+              <option value="in2">Pulgada cuadrada (in²)</option>
+              <option value="yd2">Yarda cuadrada (yd²)</option>
+              <option value="mi2">Milla cuadrada (mi²)</option>
+              <option value="acre">Acre</option>
+            </optgroup>
+          </select>
+        </div>
+        <div></div>
+        <div>
+          <div class="field-label">Unidad destino</div>
+          <select id="area-to" onchange="convertArea()">
+            <optgroup label="── SISTEMA IMPERIAL / US">
+              <option value="ft2">Pie cuadrado (ft²)</option>
+              <option value="in2">Pulgada cuadrada (in²)</option>
+              <option value="yd2">Yarda cuadrada (yd²)</option>
+              <option value="mi2">Milla cuadrada (mi²)</option>
+              <option value="acre">Acre</option>
+            </optgroup>
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="m2">Metro cuadrado (m²)</option>
+              <option value="cm2">Centímetro cuadrado (cm²)</option>
+              <option value="mm2">Milímetro cuadrado (mm²)</option>
+              <option value="km2">Kilómetro cuadrado (km²)</option>
+              <option value="ha">Hectárea (ha)</option>
+              <option value="a">Área (a)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="multi-table">
+    <div class="multi-table-header">Tabla de equivalencias — todas las unidades</div>
+    <div id="area-table"></div>
+  </div>
+</div>
+
+<!-- ========== CÚBICO ========== -->
+<div class="section" id="section-cubico">
+  <div class="section-desc">
+    Conversión de <span>VOLUMEN CÚBICO</span> — Metros cúbicos y medidas inglesas de capacidad sólida
+  </div>
+
+  <div class="converter">
+    <div class="converter-header">
+      <div class="converter-title">Conversión de Volumen Cúbico</div>
+      <div class="converter-subtitle">m³ ↔ ft³ ↔ in³ ↔ yd³</div>
+    </div>
+    <div class="converter-body">
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;align-items:end;">
+        <div>
+          <div class="field-label">Valor de entrada</div>
+          <div class="field-wrap">
+            <input type="number" id="cub-input" value="1" oninput="convertCub()" step="any" placeholder="0">
+          </div>
+        </div>
+        <div style="padding-bottom:1px">
+          <button class="arrow-btn" onclick="swapCub()" title="Intercambiar">⇄</button>
+        </div>
+        <div>
+          <div class="field-label">Resultado</div>
+          <div class="result-display" id="cub-result">
+            <span id="cub-result-val">—</span>
+            <span class="unit-label" id="cub-result-unit"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;margin-top:12px;">
+        <div>
+          <div class="field-label">Unidad origen</div>
+          <select id="cub-from" onchange="convertCub()">
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="m3">Metro cúbico (m³)</option>
+              <option value="cm3">Centímetro cúbico (cm³)</option>
+              <option value="mm3">Milímetro cúbico (mm³)</option>
+              <option value="dm3">Decímetro cúbico (dm³)</option>
+              <option value="km3">Kilómetro cúbico (km³)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA IMPERIAL / US">
+              <option value="ft3">Pie cúbico (ft³)</option>
+              <option value="in3">Pulgada cúbica (in³)</option>
+              <option value="yd3">Yarda cúbica (yd³)</option>
+              <option value="bbl">Barril de petróleo (bbl)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div></div>
+        <div>
+          <div class="field-label">Unidad destino</div>
+          <select id="cub-to" onchange="convertCub()">
+            <optgroup label="── SISTEMA IMPERIAL / US">
+              <option value="ft3">Pie cúbico (ft³)</option>
+              <option value="in3">Pulgada cúbica (in³)</option>
+              <option value="yd3">Yarda cúbica (yd³)</option>
+              <option value="bbl">Barril de petróleo (bbl)</option>
+            </optgroup>
+            <optgroup label="── SISTEMA INTERNACIONAL">
+              <option value="m3">Metro cúbico (m³)</option>
+              <option value="cm3">Centímetro cúbico (cm³)</option>
+              <option value="mm3">Milímetro cúbico (mm³)</option>
+              <option value="dm3">Decímetro cúbico (dm³)</option>
+              <option value="km3">Kilómetro cúbico (km³)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="multi-table">
+    <div class="multi-table-header">Tabla de equivalencias — todas las unidades</div>
+    <div id="cub-table"></div>
+  </div>
+</div>
+
+<!-- ========== DENSIDAD: PESO ↔ VOLUMEN ========== -->
+<div class="section" id="section-densidad">
+  <div class="section-desc">
+    Conversión entre <span>PESO y VOLUMEN</span> usando la densidad de la sustancia — ej: toneladas de aceite → litros
+  </div>
+
+  <div class="converter">
+    <div class="converter-header">
+      <div class="converter-title">Sustancia</div>
+      <div class="converter-subtitle">DENSIDAD kg/L</div>
+    </div>
+    <div class="converter-body">
+      <div style="margin-bottom:16px;">
+        <div class="field-label">Seleccioná una sustancia o ingresá densidad manual</div>
+        <select id="dens-sustancia" onchange="onSustanciaChange()" style="width:100%">
+          <optgroup label="── ACEITES Y COMBUSTIBLES">
+            <option value="0.920">Aceite vegetal (girasol/soja) — 0.920 kg/L</option>
+            <option value="0.916">Aceite de oliva — 0.916 kg/L</option>
+            <option value="0.850">Gasoil / Diesel — 0.850 kg/L</option>
+            <option value="0.740">Nafta / Gasolina — 0.740 kg/L</option>
+            <option value="0.800">Kerosene — 0.800 kg/L</option>
+            <option value="0.870">Petróleo crudo — 0.870 kg/L</option>
+            <option value="0.791">Alcohol etílico — 0.791 kg/L</option>
+          </optgroup>
+          <optgroup label="── LÍQUIDOS COMUNES">
+            <option value="1.000">Agua pura — 1.000 kg/L</option>
+            <option value="1.025">Agua de mar — 1.025 kg/L</option>
+            <option value="1.030">Leche entera — 1.030 kg/L</option>
+            <option value="1.410">Miel — 1.410 kg/L</option>
+            <option value="1.261">Glicerina — 1.261 kg/L</option>
+            <option value="1.840">Ácido sulfúrico — 1.840 kg/L</option>
+            <option value="0.789">Acetona — 0.789 kg/L</option>
+          </optgroup>
+          <optgroup label="── INDUSTRIA ALIMENTARIA">
+            <option value="1.420">Azúcar (granulado) — 1.420 kg/L</option>
+            <option value="0.610">Harina de trigo — 0.610 kg/L</option>
+            <option value="0.720">Maíz en grano — 0.720 kg/L</option>
+            <option value="0.760">Soja en grano — 0.760 kg/L</option>
+            <option value="0.820">Arroz — 0.820 kg/L</option>
+            <option value="0.800">Trigo — 0.800 kg/L</option>
+          </optgroup>
+          <optgroup label="── GASES LICUADOS">
+            <option value="0.507">GLP / Propano líquido — 0.507 kg/L</option>
+            <option value="0.571">Butano líquido — 0.571 kg/L</option>
+          </optgroup>
+          <optgroup label="── MANUAL">
+            <option value="custom">✎ Ingresar densidad manualmente…</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div id="dens-custom-wrap" style="display:none;margin-bottom:16px;">
+        <div class="field-label">Densidad personalizada (kg/L)</div>
+        <input type="number" id="dens-custom-val" step="any" placeholder="ej: 0.920" oninput="convertDens()" style="width:100%">
+      </div>
+
+      <div style="background:var(--bg);border:1px solid var(--amber-dim);padding:10px 14px;margin-bottom:20px;font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:1px;">
+        ρ = <span id="dens-display">0.920</span> kg/L
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;align-items:end;">
+        <div>
+          <div class="field-label">Valor de entrada</div>
+          <input type="number" id="dens-input" value="1" oninput="convertDens()" step="any" placeholder="0" style="width:100%">
+        </div>
+        <div style="padding-bottom:1px">
+          <button class="arrow-btn" onclick="swapDens()" title="Intercambiar">⇄</button>
+        </div>
+        <div>
+          <div class="field-label">Resultado</div>
+          <div class="result-display" id="dens-result">
+            <span id="dens-result-val">—</span>
+            <span class="unit-label" id="dens-result-unit"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:12px;margin-top:12px;">
+        <div>
+          <div class="field-label">Unidad de peso (origen)</div>
+          <select id="dens-weight-unit" onchange="convertDens()">
+            <option value="kg">Kilogramo (kg)</option>
+            <option value="g">Gramo (g)</option>
+            <option value="mg">Miligramo (mg)</option>
+            <option value="t" selected>Tonelada métrica (t)</option>
+            <option value="q">Quintal métrico (q)</option>
+            <option value="lb">Libra (lb)</option>
+            <option value="oz">Onza (oz)</option>
+            <option value="ton_us">Tonelada corta US</option>
+            <option value="ton_uk">Tonelada larga UK</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-family:var(--mono);color:var(--muted);font-size:18px;">→</div>
+        <div>
+          <div class="field-label">Unidad de volumen (resultado)</div>
+          <select id="dens-vol-unit" onchange="convertDens()">
+            <option value="L" selected>Litro (L)</option>
+            <option value="mL">Mililitro (mL)</option>
+            <option value="kL">Kilolitro (kL)</option>
+            <option value="m3_liq">Metro cúbico (m³)</option>
+            <option value="fl_oz_us">Fl. oz US</option>
+            <option value="cup_us">Taza US (cup)</option>
+            <option value="pt_us">Pinta US (pt)</option>
+            <option value="qt_us">Cuarto US (qt)</option>
+            <option value="gal_us">Galón US (gal)</option>
+            <option value="gal_uk">Galón UK (gal)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="multi-table">
+    <div class="multi-table-header">Tabla completa — peso en todas las unidades → volumen en todas las unidades</div>
+    <div id="dens-table"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ============================================================
+// CONVERSION FACTORS (all relative to base unit in SI)
+// ============================================================
+
+// PESO — base: kilogram
+const PESO_TO_KG = {
+  kg: 1,
+  g: 1e-3,
+  mg: 1e-6,
+  t: 1000,
+  q: 100,
+  lb: 0.45359237,
+  oz: 0.028349523125,
+  st: 6.35029318,
+  ton_us: 907.18474,
+  ton_uk: 1016.0469088
+};
+const PESO_LABELS = {
+  kg:'kg', g:'g', mg:'mg', t:'t', q:'q (métrico)',
+  lb:'lb', oz:'oz', st:'st', ton_us:'ton (US)', ton_uk:'ton (UK)'
+};
+
+// VOLUMEN LÍQUIDO — base: liter
+const VOL_TO_L = {
+  L: 1,
+  mL: 0.001,
+  cL: 0.01,
+  dL: 0.1,
+  kL: 1000,
+  m3_liq: 1000,
+  fl_oz_us: 0.0295735296,
+  cup_us: 0.2365882365,
+  pt_us: 0.473176473,
+  qt_us: 0.946352946,
+  gal_us: 3.785411784,
+  fl_oz_uk: 0.0284130625,
+  pt_uk: 0.56826125,
+  qt_uk: 1.1365225,
+  gal_uk: 4.54609
+};
+const VOL_LABELS = {
+  L:'L', mL:'mL', cL:'cL', dL:'dL', kL:'kL', m3_liq:'m³',
+  fl_oz_us:'fl oz (US)', cup_us:'cup (US)', pt_us:'pt (US)',
+  qt_us:'qt (US)', gal_us:'gal (US)',
+  fl_oz_uk:'fl oz (UK)', pt_uk:'pt (UK)', qt_uk:'qt (UK)', gal_uk:'gal (UK)'
+};
+
+// ÁREA — base: m²
+const AREA_TO_M2 = {
+  m2: 1,
+  cm2: 1e-4,
+  mm2: 1e-6,
+  km2: 1e6,
+  ha: 10000,
+  a: 100,
+  ft2: 0.09290304,
+  in2: 0.00064516,
+  yd2: 0.83612736,
+  mi2: 2589988.110336,
+  acre: 4046.8564224
+};
+const AREA_LABELS = {
+  m2:'m²', cm2:'cm²', mm2:'mm²', km2:'km²', ha:'ha', a:'a',
+  ft2:'ft²', in2:'in²', yd2:'yd²', mi2:'mi²', acre:'acre'
+};
+
+// VOLUMEN CÚBICO — base: m³
+const CUB_TO_M3 = {
+  m3: 1,
+  cm3: 1e-6,
+  mm3: 1e-9,
+  dm3: 0.001,
+  km3: 1e9,
+  ft3: 0.028316846592,
+  in3: 0.000016387064,
+  yd3: 0.764554857984,
+  bbl: 0.158987294928
+};
+const CUB_LABELS = {
+  m3:'m³', cm3:'cm³', mm3:'mm³', dm3:'dm³', km3:'km³',
+  ft3:'ft³', in3:'in³', yd3:'yd³', bbl:'bbl'
+};
+
+// ============================================================
+// GENERIC CONVERTER
+// ============================================================
+function convert(value, fromKey, toKey, factorMap) {
+  const inBase = value * factorMap[fromKey];
+  return inBase / factorMap[toKey];
+}
+
+function fmt(n) {
+  if (n === null || isNaN(n)) return '—';
+  if (Math.abs(n) === 0) return '0';
+  if (Math.abs(n) >= 1e12 || (Math.abs(n) < 1e-8 && Math.abs(n) > 0)) {
+    return n.toExponential(6);
+  }
+  if (Math.abs(n) >= 1000) {
+    return parseFloat(n.toPrecision(10)).toLocaleString('es-AR', {maximumFractionDigits: 6});
+  }
+  return parseFloat(n.toPrecision(10)).toString();
+}
+
+function flash(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+  setTimeout(()=>el.classList.remove('flash'), 600);
+}
+
+// ============================================================
+// PESO
+// ============================================================
+function convertPeso() {
+  const v = parseFloat(document.getElementById('peso-input').value);
+  const from = document.getElementById('peso-from').value;
+  const to = document.getElementById('peso-to').value;
+  if (isNaN(v)) { document.getElementById('peso-result-val').textContent = '—'; return; }
+  const res = convert(v, from, to, PESO_TO_KG);
+  document.getElementById('peso-result-val').textContent = fmt(res);
+  document.getElementById('peso-result-unit').textContent = PESO_LABELS[to];
+  flash('peso-result');
+  buildPesoTable(v, from);
+}
+
+function swapPeso() {
+  const f = document.getElementById('peso-from');
+  const t = document.getElementById('peso-to');
+  [f.value, t.value] = [t.value, f.value];
+  convertPeso();
+}
+
+function buildPesoTable(v, from) {
+  const t = document.getElementById('peso-table');
+  t.innerHTML = Object.entries(PESO_TO_KG).map(([key, _]) => {
+    const val = convert(v, from, key, PESO_TO_KG);
+    return `<div class="multi-row">
+      <div class="multi-cell">${PESO_LABELS[key]}</div>
+      <div class="multi-cell">${fmt(val)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// VOLUMEN
+// ============================================================
+function convertVol() {
+  const v = parseFloat(document.getElementById('vol-input').value);
+  const from = document.getElementById('vol-from').value;
+  const to = document.getElementById('vol-to').value;
+  if (isNaN(v)) { document.getElementById('vol-result-val').textContent = '—'; return; }
+  const res = convert(v, from, to, VOL_TO_L);
+  document.getElementById('vol-result-val').textContent = fmt(res);
+  document.getElementById('vol-result-unit').textContent = VOL_LABELS[to];
+  flash('vol-result');
+  buildVolTable(v, from);
+}
+
+function swapVol() {
+  const f = document.getElementById('vol-from');
+  const t = document.getElementById('vol-to');
+  [f.value, t.value] = [t.value, f.value];
+  convertVol();
+}
+
+function buildVolTable(v, from) {
+  const t = document.getElementById('vol-table');
+  t.innerHTML = Object.entries(VOL_TO_L).map(([key, _]) => {
+    const val = convert(v, from, key, VOL_TO_L);
+    return `<div class="multi-row">
+      <div class="multi-cell">${VOL_LABELS[key]}</div>
+      <div class="multi-cell">${fmt(val)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// ÁREA
+// ============================================================
+function convertArea() {
+  const v = parseFloat(document.getElementById('area-input').value);
+  const from = document.getElementById('area-from').value;
+  const to = document.getElementById('area-to').value;
+  if (isNaN(v)) { document.getElementById('area-result-val').textContent = '—'; return; }
+  const res = convert(v, from, to, AREA_TO_M2);
+  document.getElementById('area-result-val').textContent = fmt(res);
+  document.getElementById('area-result-unit').textContent = AREA_LABELS[to];
+  flash('area-result');
+  buildAreaTable(v, from);
+}
+
+function swapArea() {
+  const f = document.getElementById('area-from');
+  const t = document.getElementById('area-to');
+  [f.value, t.value] = [t.value, f.value];
+  convertArea();
+}
+
+function buildAreaTable(v, from) {
+  const t = document.getElementById('area-table');
+  t.innerHTML = Object.entries(AREA_TO_M2).map(([key, _]) => {
+    const val = convert(v, from, key, AREA_TO_M2);
+    return `<div class="multi-row">
+      <div class="multi-cell">${AREA_LABELS[key]}</div>
+      <div class="multi-cell">${fmt(val)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// CÚBICO
+// ============================================================
+function convertCub() {
+  const v = parseFloat(document.getElementById('cub-input').value);
+  const from = document.getElementById('cub-from').value;
+  const to = document.getElementById('cub-to').value;
+  if (isNaN(v)) { document.getElementById('cub-result-val').textContent = '—'; return; }
+  const res = convert(v, from, to, CUB_TO_M3);
+  document.getElementById('cub-result-val').textContent = fmt(res);
+  document.getElementById('cub-result-unit').textContent = CUB_LABELS[to];
+  flash('cub-result');
+  buildCubTable(v, from);
+}
+
+function swapCub() {
+  const f = document.getElementById('cub-from');
+  const t = document.getElementById('cub-to');
+  [f.value, t.value] = [t.value, f.value];
+  convertCub();
+}
+
+function buildCubTable(v, from) {
+  const t = document.getElementById('cub-table');
+  t.innerHTML = Object.entries(CUB_TO_M3).map(([key, _]) => {
+    const val = convert(v, from, key, CUB_TO_M3);
+    return `<div class="multi-row">
+      <div class="multi-cell">${CUB_LABELS[key]}</div>
+      <div class="multi-cell">${fmt(val)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// DENSIDAD: PESO ↔ VOLUMEN
+// ============================================================
+// mode: 'peso_to_vol' (default) or 'vol_to_peso'
+let densMode = 'peso_to_vol';
+
+function getDensidad() {
+  const sel = document.getElementById('dens-sustancia').value;
+  if (sel === 'custom') {
+    return parseFloat(document.getElementById('dens-custom-val').value) || null;
+  }
+  return parseFloat(sel);
+}
+
+function onSustanciaChange() {
+  const sel = document.getElementById('dens-sustancia').value;
+  const wrap = document.getElementById('dens-custom-wrap');
+  wrap.style.display = sel === 'custom' ? 'block' : 'none';
+  if (sel !== 'custom') {
+    document.getElementById('dens-display').textContent = parseFloat(sel).toFixed(3);
+  }
+  convertDens();
+}
+
+function swapDens() {
+  densMode = densMode === 'peso_to_vol' ? 'vol_to_peso' : 'peso_to_vol';
+  // swap labels
+  const wLabel = document.querySelector('#dens-weight-unit').closest('div').querySelector('.field-label');
+  const vLabel = document.querySelector('#dens-vol-unit').closest('div').querySelector('.field-label');
+  if (densMode === 'peso_to_vol') {
+    wLabel.textContent = 'Unidad de peso (origen)';
+    vLabel.textContent = 'Unidad de volumen (resultado)';
+  } else {
+    wLabel.textContent = 'Unidad de volumen (origen)';
+    vLabel.textContent = 'Unidad de peso (resultado)';
+  }
+  convertDens();
+}
+
+function convertDens() {
+  const raw = parseFloat(document.getElementById('dens-input').value);
+  const rho = getDensidad(); // kg/L
+  const weightKey = document.getElementById('dens-weight-unit').value;
+  const volKey = document.getElementById('dens-vol-unit').value;
+
+  if (isNaN(raw) || !rho) {
+    document.getElementById('dens-result-val').textContent = '—';
+    return;
+  }
+
+  // update custom density display
+  if (document.getElementById('dens-sustancia').value === 'custom') {
+    document.getElementById('dens-display').textContent = rho.toFixed(3);
+  }
+
+  let result;
+  if (densMode === 'peso_to_vol') {
+    // input is weight → output is volume
+    const kg = raw * PESO_TO_KG[weightKey];  // convert to kg
+    const liters = kg / rho;                 // kg / (kg/L) = L
+    result = liters / VOL_TO_L[volKey];      // convert to target vol unit
+    document.getElementById('dens-result-unit').textContent = VOL_LABELS[volKey];
+  } else {
+    // input is volume → output is weight
+    const liters = raw * VOL_TO_L[volKey];   // convert to L
+    const kg = liters * rho;                 // L * (kg/L) = kg
+    result = kg / PESO_TO_KG[weightKey];     // convert to target weight unit
+    document.getElementById('dens-result-unit').textContent = PESO_LABELS[weightKey];
+  }
+
+  document.getElementById('dens-result-val').textContent = fmt(result);
+  flash('dens-result');
+  buildDensTable(raw, rho, weightKey, volKey);
+}
+
+function buildDensTable(raw, rho, weightKey, volKey) {
+  const t = document.getElementById('dens-table');
+  if (densMode === 'peso_to_vol') {
+    // fixed weight input, show all vol outputs
+    const kg = raw * PESO_TO_KG[weightKey];
+    const liters = kg / rho;
+    t.innerHTML = Object.entries(VOL_TO_L).map(([key]) => {
+      const val = liters / VOL_TO_L[key];
+      return `<div class="multi-row">
+        <div class="multi-cell">${VOL_LABELS[key]}</div>
+        <div class="multi-cell">${fmt(val)}</div>
+      </div>`;
+    }).join('');
+  } else {
+    // fixed volume input, show all weight outputs
+    const liters = raw * VOL_TO_L[volKey];
+    const kg = liters * rho;
+    t.innerHTML = Object.entries(PESO_TO_KG).map(([key]) => {
+      const val = kg / PESO_TO_KG[key];
+      return `<div class="multi-row">
+        <div class="multi-cell">${PESO_LABELS[key]}</div>
+        <div class="multi-cell">${fmt(val)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+convertPeso();
+convertVol();
+convertArea();
+convertCub();
+convertDens();
+</script>
+</body>
+</html>
